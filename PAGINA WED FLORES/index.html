@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alma Floral | Envío de Ramos de Rosas y Arreglos Florales Premium</title>
+    <meta name="description" content="En Alma Floral creamos ramos de rosas premium y arreglos exclusivos con entrega a domicilio. Diseña tu propio ramo personalizado y regala amor en cada flor.">
+    <meta name="keywords" content="flores, rosas, ramos de rosas, florería, alma floral, arreglos florales, regalo de amor, rosas a domicilio, bolivia">
+    <meta name="author" content="Alma Floral">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Falling Rose Petals Canvas -->
+    <canvas id="petals-canvas" class="petals-canvas"></canvas>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Header / Navigation -->
+    <header class="site-header">
+        <div class="container header-container">
+            <a href="#" class="logo">
+                <span class="logo-accent">Alma</span> Floral
+            </a>
+            
+            <nav class="main-nav" id="main-nav">
+                <ul>
+                    <li><a href="#" class="nav-link active">Inicio</a></li>
+                    <li><a href="#catalogo" class="nav-link">Catálogo</a></li>
+                    <li><a href="#creador" class="nav-link">Diseña tu Ramo</a></li>
+                    <li><a href="#nosotros" class="nav-link">Nosotros</a></li>
+                    <li><a href="#contacto" class="nav-link">Contacto</a></li>
+                </ul>
+            </nav>
+            
+            <div class="header-actions">
+                <button class="tracker-nav-btn" id="open-tracker-btn" title="Rastreador de Pedidos">
+                    <i class="fa-solid fa-route"></i>
+                    <span class="btn-text">Mi Pedido</span>
+                </button>
+                <button class="admin-btn" id="admin-login-btn" title="Acceso Administrador">
+                    <i class="fa-solid fa-user-gear"></i>
+                </button>
+                <button class="cart-btn" id="cart-toggle-btn" aria-label="Abrir Carrito">
+                    <i class="fa-solid fa-shopping-bag"></i>
+                    <span class="cart-count" id="cart-count-badge">0</span>
+                </button>
+                <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Menu Móvil">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="container hero-container">
+            <div class="hero-content">
+                <span class="hero-tagline">Artesanía Floral & Sentimientos</span>
+                <h1>Ramos de Rosas que Hablan por el Alma</h1>
+                <p>Creamos diseños exclusivos con las rosas más frescas y elegantes. El regalo perfecto para expresar lo que las palabras no pueden.</p>
+                <div class="hero-buttons">
+                    <a href="#catalogo" class="btn btn-primary">Ver Catálogo</a>
+                    <a href="#creador" class="btn btn-secondary">Personalizar Ramo</a>
+                </div>
+            </div>
+        </div>
+        <!-- Wave Transition -->
+        <div class="wave-bottom">
+            <svg data-name="Layer 1" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V0C26.9,8.75,55.05,16.89,83.1,22.38,158.07,37,252.38,69.29,321.39,56.44Z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Administrator Mode Banner & Dashboard (Hidden by default) -->
+    <section class="admin-dashboard-section" id="admin-dashboard" style="display: none;">
+        <div class="container">
+            <div class="admin-panel-card">
+                <div class="admin-panel-header">
+                    <div class="admin-title-block">
+                        <i class="fa-solid fa-lock-open"></i>
+                        <h2>Panel de Administración (Modo Edición Activo)</h2>
+                    </div>
+                    <button class="btn btn-logout-admin" id="admin-logout-btn">
+                        <i class="fa-solid fa-sign-out-alt"></i> Cerrar Panel
+                    </button>
+                </div>
+
+                <!-- Admin Metrics Dashboard -->
+                <div class="admin-stats-grid">
+                    <div class="admin-stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-title">Ventas Totales</span>
+                            <span class="stat-value" id="admin-total-sales">0.00 Bs.</span>
+                        </div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-boxes-packing"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-title">Pedidos Registrados</span>
+                            <span class="stat-value" id="admin-orders-count">0</span>
+                        </div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-title">Ticket Promedio</span>
+                            <span class="stat-value" id="admin-avg-ticket">0.00 Bs.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tabs Navigation -->
+                <div class="admin-tabs">
+                    <button class="admin-tab-btn active" data-tab="products">Gestión de Catálogo</button>
+                    <button class="admin-tab-btn" data-tab="orders">Órdenes Recibidas (<span id="orders-badge-count">0</span>)</button>
+                    <button class="admin-tab-btn" data-tab="settings">Configuración del Negocio</button>
+                </div>
+                
+                <!-- Tab Content 1: Products Management -->
+                <div class="admin-tab-content active" id="tab-products">
+                    <div class="admin-grid">
+                        <div class="admin-col form-col">
+                            <h3 id="admin-form-title">Agregar Nuevo Ramo</h3>
+                            <form id="admin-product-form">
+                                <input type="hidden" id="admin-product-id">
+                                
+                                <div class="form-group">
+                                    <label for="admin-title">Nombre del Ramo *</label>
+                                    <input type="text" id="admin-title" required placeholder="Ej. Encanto Floral">
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="admin-price">Precio (en Bs.) *</label>
+                                        <input type="number" id="admin-price" required min="1" placeholder="Ej. 250">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="admin-category">Categoría *</label>
+                                        <select id="admin-category" required>
+                                            <option value="clasicos">Clásicos</option>
+                                            <option value="romance">Románticos</option>
+                                            <option value="lujo">Cajas de Lujo</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="admin-desc">Descripción Corta *</label>
+                                    <textarea id="admin-desc" required rows="2" placeholder="Detalles del ramo..."></textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Foto del Ramo *</label>
+                                    <div class="file-upload-wrapper">
+                                        <input type="file" id="admin-photo" accept="image/*">
+                                        <div class="file-upload-design">
+                                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                                            <span>Seleccionar imagen local</span>
+                                        </div>
+                                    </div>
+                                    <div class="photo-preview-box" id="admin-photo-preview-container">
+                                        <img id="admin-photo-preview" src="" alt="Vista previa" style="display: none;">
+                                        <span id="admin-photo-placeholder">No se ha seleccionado imagen</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="admin-form-actions">
+                                    <button type="submit" class="btn btn-primary" id="admin-save-btn">
+                                        <i class="fa-solid fa-save"></i> Guardar Ramo
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="admin-cancel-btn" style="display: none;">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content 2: Orders Received -->
+                <div class="admin-tab-content" id="tab-orders">
+                    <div class="orders-table-wrapper">
+                        <h3>Gestión de Envíos y Estados de Pedidos</h3>
+                        <table class="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Cliente</th>
+                                    <th>Destinatario</th>
+                                    <th>Fecha / Horario</th>
+                                    <th>Total</th>
+                                    <th>Estado Actual</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-list">
+                                <!-- Order rows injected by JS -->
+                            </tbody>
+                        </table>
+                        <div id="no-orders-msg" class="empty-table-msg" style="display:none;">
+                            <i class="fa-solid fa-clipboard-list"></i> No hay pedidos registrados aún.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content 3: Settings Config -->
+                <div class="admin-tab-content" id="tab-settings">
+                    <div class="admin-col config-col">
+                        <h3>Configuración del Negocio</h3>
+                        <form id="admin-settings-form">
+                            <div class="form-group">
+                                <label for="settings-whatsapp">WhatsApp del Negocio *</label>
+                                <input type="tel" id="settings-whatsapp" required placeholder="Ej. 59170000000 (código de país sin +)">
+                                <small>Introduce solo números, incluyendo el código de país (ej. 591 para Bolivia + número).</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="settings-email">Correo del Administrador *</label>
+                                <input type="email" id="settings-email" required placeholder="Ej. ventas@almafloral.com">
+                                <small>Aquí se enviará la copia del pedido por correo electrónico.</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-gear"></i> Guardar Configuración
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h3>Envío a Domicilio</h3>
+                    <p>Entregamos tus ramos el mismo día con el mayor cuidado y puntualidad.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-certificate"></i>
+                    </div>
+                    <h3>Máxima Frescura</h3>
+                    <p>Seleccionamos cada rosa a mano directamente de los mejores cultivos.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fa-solid fa-gift"></i>
+                    </div>
+                    <h3>Detalles Exclusivos</h3>
+                    <p>Todos nuestros ramos incluyen envolturas premium y tarjetas dedicatorias escritas a mano.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section class="catalog-section" id="catalogo">
+        <div class="container">
+            <div class="section-header">
+                <span class="sub-title">Nuestra Colección</span>
+                <h2>Encuentra el Ramo Ideal</h2>
+                <div class="divider"></div>
+            </div>
+            
+            <!-- Catalog Search & Filter Controls -->
+            <div class="catalog-controls">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="catalog-search" placeholder="Buscar ramos por nombre o tipo de rosa...">
+                </div>
+                <div class="sort-box">
+                    <label for="catalog-sort"><i class="fa-solid fa-arrow-down-short-wide"></i> Ordenar:</label>
+                    <select id="catalog-sort">
+                        <option value="featured">Destacados</option>
+                        <option value="price-asc">Precio: Menor a Mayor</option>
+                        <option value="price-desc">Precio: Mayor a Menor</option>
+                        <option value="rating">Mejor Valorados</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-container">
+                <button class="filter-btn active" data-filter="all">Todos</button>
+                <button class="filter-btn" data-filter="clasicos">Clásicos</button>
+                <button class="filter-btn" data-filter="romance">Románticos</button>
+                <button class="filter-btn" data-filter="lujo">Cajas de Lujo</button>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="products-grid" id="products-grid">
+                <!-- Products will be injected by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Bouquet Creator Section (Interactive Feature) -->
+    <section class="creator-section" id="creador">
+        <div class="container">
+            <div class="creator-wrapper">
+                
+                <!-- Left Column: Live Visualizer Mock -->
+                <div class="creator-visualizer">
+                    <div class="visualizer-card">
+                        <h3>Tu Creación Personalizada</h3>
+                        <div class="bouquet-preview-container">
+                            <div class="bouquet-svg-wrapper">
+                                <!-- Dynamic Floral Bouquet Representation -->
+                                <svg viewBox="0 0 200 200" class="bouquet-svg" id="custom-bouquet-svg">
+                                    <!-- Wrappers / Paper background representation -->
+                                    <path id="preview-wrap-back" d="M100 130 L60 190 L140 190 Z" fill="#e5c5b5" opacity="0.9" />
+                                    <!-- Stems -->
+                                    <path d="M90 120 L80 180" stroke="#4a5d4e" stroke-width="4" stroke-linecap="round" />
+                                    <path d="M100 120 L100 185" stroke="#4a5d4e" stroke-width="4" stroke-linecap="round" />
+                                    <path d="M110 120 L120 180" stroke="#4a5d4e" stroke-width="4" stroke-linecap="round" />
+                                    
+                                    <!-- Ribbon / Bow -->
+                                    <path id="preview-ribbon" d="M85 155 Q100 160 115 155" fill="none" stroke="#d4af37" stroke-width="6" stroke-linecap="round" />
+                                    <circle cx="100" cy="156" r="5" fill="#d4af37" />
+                                    
+                                    <!-- Wrapping paper front overlap -->
+                                    <path id="preview-wrap-front" d="M70 140 L100 190 L130 140" fill="#d4b4a3" opacity="0.95" />
+                                    
+                                    <!-- Rose Group Center -->
+                                    <g id="preview-roses-group">
+                                        <!-- Will be filled dynamically by JS -->
+                                    </g>
+
+                                    <!-- LED Fairy Lights Group -->
+                                    <g id="preview-leds-group">
+                                        <!-- Dynamic LEDs rendered here -->
+                                    </g>
+
+                                    <!-- Golden Crown Group -->
+                                    <g id="preview-crown-group">
+                                        <!-- Dynamic Crown rendered here -->
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="visualizer-details">
+                            <p id="preview-text-summary">Ramo de Rosas Rojas x12 con Envoltura Coreana</p>
+                            <div class="price-display">
+                                <span class="price-label">Precio Estimado:</span>
+                                <span class="price-value" id="preview-total-price">150 Bs.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Options & Customization Form -->
+                <div class="creator-options">
+                    <span class="sub-title">Exclusivo de Alma Floral</span>
+                    <h2>Diseña tu Ramo Personalizado</h2>
+                    <p class="creator-desc">Elige cada detalle para armar el ramo ideal. Observa cómo cambia la previsualización y el precio en tiempo real.</p>
+                    
+                    <form id="bouquet-creator-form">
+                        
+                        <!-- Option 1: Rose Color -->
+                        <div class="option-group">
+                            <label class="option-title">1. Color de las Rosas</label>
+                            <div class="color-options">
+                                <div class="color-item active" data-color="red" data-color-name="Rojas" style="background-color: #bb1b31;" title="Rojas">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <div class="color-item" data-color="pink" data-color-name="Rosadas" style="background-color: #f7a8b8;" title="Rosadas">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <div class="color-item" data-color="white" data-color-name="Blancas" style="background-color: #f5f5f0; border: 1px solid #dcdcd8;" title="Blancas">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <div class="color-item" data-color="yellow" data-color-name="Amarillas" style="background-color: #ffd15c;" title="Amarillas">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Option 2: Quantity -->
+                        <div class="option-group">
+                            <label class="option-title">2. Cantidad de Rosas</label>
+                            <div class="quantity-grid">
+                                <div class="qty-item active" data-qty="12" data-price="0">
+                                    <span class="qty-num">12</span>
+                                    <span class="qty-text">Detalle Clásico</span>
+                                    <span class="qty-addon">Base</span>
+                                </div>
+                                <div class="qty-item" data-qty="24" data-price="100">
+                                    <span class="qty-num">24</span>
+                                    <span class="qty-text">Abundancia</span>
+                                    <span class="qty-addon">+100 Bs.</span>
+                                </div>
+                                <div class="qty-item" data-qty="50" data-price="280">
+                                    <span class="qty-num">50</span>
+                                    <span class="qty-text">Gran Declaración</span>
+                                    <span class="qty-addon">+280 Bs.</span>
+                                </div>
+                                <div class="qty-item" data-qty="100" data-price="600">
+                                    <span class="qty-num">100</span>
+                                    <span class="qty-text">Amor Infinito</span>
+                                    <span class="qty-addon">+600 Bs.</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Option 3: Wrapping Style -->
+                        <div class="option-group">
+                            <label class="option-title">3. Estilo de Envoltura</label>
+                            <div class="wrap-options">
+                                <div class="wrap-item active" data-wrap="korean" data-wrap-name="Papel Coreano" data-price="0">
+                                    <i class="fa-solid fa-scroll"></i>
+                                    <span>Papel Coreano</span>
+                                    <span class="wrap-addon">Incluido</span>
+                                </div>
+                                <div class="wrap-item" data-wrap="rustic" data-wrap-name="Yute Rústico" data-price="20">
+                                    <i class="fa-solid fa-seedling"></i>
+                                    <span>Yute Rústico</span>
+                                    <span class="wrap-addon">+20 Bs.</span>
+                                </div>
+                                <div class="wrap-item" data-wrap="box" data-wrap-name="Caja de Lujo" data-price="70">
+                                    <i class="fa-solid fa-square"></i>
+                                    <span>Caja Premium</span>
+                                    <span class="wrap-addon">+70 Bs.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Option 4: Special Add-ons -->
+                        <div class="option-group">
+                            <label class="option-title">4. Complementos Especiales (Opcional)</label>
+                            <div class="addons-grid">
+                                <div class="addon-card-item" data-addon="leds" data-addon-name="Luces LED de Hadas" data-price="30">
+                                    <div class="addon-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                                    <div class="addon-info">
+                                        <span class="addon-title">Luces LED</span>
+                                        <span class="addon-price">+30 Bs.</span>
+                                    </div>
+                                </div>
+                                <div class="addon-card-item" data-addon="crown" data-addon-name="Corona Dorada Premium" data-price="40">
+                                    <div class="addon-icon"><i class="fa-solid fa-crown"></i></div>
+                                    <div class="addon-info">
+                                        <span class="addon-title">Corona Dorada</span>
+                                        <span class="addon-price">+40 Bs.</span>
+                                    </div>
+                                </div>
+                                <div class="addon-card-item" data-addon="chocolates" data-addon-name="Caja de Chocolates Ferrero" data-price="50">
+                                    <div class="addon-icon"><i class="fa-solid fa-cookie"></i></div>
+                                    <div class="addon-info">
+                                        <span class="addon-title">Chocolates Ferrero</span>
+                                        <span class="addon-price">+50 Bs.</span>
+                                    </div>
+                                </div>
+                                <div class="addon-card-item" data-addon="bear" data-addon-name="Peluche de Oso Tierno" data-price="60">
+                                    <div class="addon-icon"><i class="fa-solid fa-paw"></i></div>
+                                    <div class="addon-info">
+                                        <span class="addon-title">Peluche de Oso</span>
+                                        <span class="addon-price">+60 Bs.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Option 5: Dedicatoria -->
+                        <div class="option-group">
+                            <label class="option-title" for="custom-card-text">5. Mensaje para la Tarjeta (Opcional)</label>
+                            <textarea id="custom-card-text" placeholder="Escribe el mensaje que acompañará a tu ramo (máximo 150 caracteres)..." maxlength="150" rows="3"></textarea>
+                        </div>
+                        
+                        <!-- Add Custom Bouquet Button -->
+                        <button type="button" class="btn btn-primary btn-block" id="add-custom-bouquet-btn">
+                            <i class="fa-solid fa-shopping-cart"></i> Agregar Ramo Personalizado
+                        </button>
+                    </form>
+                    
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nosotros Section -->
+    <section class="about-section" id="nosotros">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-content">
+                    <span class="sub-title">Nuestra Historia</span>
+                    <h2>Floristas de Corazón</h2>
+                    <p>En <strong>Alma Floral</strong>, no vendemos solo flores; transmitimos sentimientos y creamos conexiones. Nacimos con la pasión de ofrecer ramos de rosas de la más alta calidad, cuidando meticulosamente cada detalle de envoltura y presentación.</p>
+                    <p>Creemos que cada color de rosa tiene una historia que contar. Por eso, asesoramos a nuestros clientes para que elijan la composición perfecta que transmita exactamente lo que sienten.</p>
+                    <div class="about-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">100%</span>
+                            <span class="stat-label">Frescura</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">5k+</span>
+                            <span class="stat-label">Entregas</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">4.9</span>
+                            <span class="stat-label">Calificación</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image-wrapper">
+                    <!-- Glassy photo block -->
+                    <img src="https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=800&q=80" alt="Floristería Alma Floral" class="about-img">
+                    <div class="about-badge">
+                        <i class="fa-solid fa-heart"></i>
+                        <span>Hecho con amor</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="sub-title">Opiniones</span>
+                <h2>Clientes Felices</h2>
+                <div class="divider"></div>
+            </div>
+            
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p>"El ramo personalizado de rosas rosadas que pedí para el aniversario de mi madre fue hermoso. El papel coreano y la presentación impecable. ¡Recomendados totalmente!"</p>
+                    <div class="testimonial-user">
+                        <h4>Valeria Espinoza</h4>
+                        <span>Cliente Frecuente</span>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p>"Excelente servicio. Compré las 100 rosas en caja de lujo y mi esposa quedó fascinada. La entrega fue puntual y el mensaje escrito a mano le dio un toque muy especial."</p>
+                    <div class="testimonial-user">
+                        <h4>Carlos Mendoza</h4>
+                        <span>Comprador Premium</span>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <p>"Lo mejor de Alma Floral es que pude diseñar el ramo en su web. Es súper interactivo ver cómo cambia el precio y el diseño. El envío fue muy rápido."</p>
+                    <div class="testimonial-user">
+                        <h4>Daniela Torres</h4>
+                        <span>Cliente Satisfecha</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="sub-title">Dudas comunes</span>
+                <h2>Preguntas Frecuentes</h2>
+                <div class="divider"></div>
+            </div>
+            
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-trigger">
+                        <span>¿Con cuánta anticipación debo hacer mi pedido?</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p>Para garantizar la frescura y disponibilidad de los colores de las rosas, recomendamos hacer los pedidos con al menos 24 horas de anticipación. Sin embargo, tenemos ramos de catálogo para entrega el mismo día si se ordenan antes de las 2:00 PM.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <button class="faq-trigger">
+                        <span>¿Cuáles son los métodos de pago?</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p>Aceptamos transferencia bancaria, pago móvil, efectivo y pagos vía Zelle o PayPal. Coordinamos el pago contigo al confirmar tu pedido a través de WhatsApp.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <button class="faq-trigger">
+                        <span>¿Puedo añadir regalos adicionales al ramo?</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-content">
+                        <p>¡Sí! Al confirmar tu pedido por WhatsApp o mediante el personalizador avanzado, puedes agregar luces LED, coronas, globos, chocolates o un peluche.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Footer Section -->
+    <footer class="site-footer" id="contacto">
+        <div class="container footer-container">
+            <div class="footer-grid">
+                
+                <!-- Column 1: Info -->
+                <div class="footer-col branding-col">
+                    <a href="#" class="logo">
+                        <span class="logo-accent">Alma</span> Floral
+                    </a>
+                    <p class="footer-desc">Expresando los sentimientos de tu alma a través de las rosas más finas del país.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Column 2: Hours -->
+                <div class="footer-col">
+                    <h3>Horario de Atención</h3>
+                    <ul class="hours-list">
+                        <li><span>Lunes a Sábado:</span> 8:00 AM - 7:00 PM</li>
+                        <li><span>Domingo:</span> 9:00 AM - 2:00 PM</li>
+                    </ul>
+                    <p class="delivery-notice"><i class="fa-solid fa-truck"></i> Entregas a domicilio todos los días.</p>
+                </div>
+                
+                <!-- Column 3: Contact Info -->
+                <div class="footer-col">
+                    <h3>Contacto Directo</h3>
+                    <ul class="contact-list">
+                        <li><i class="fa-solid fa-phone"></i> <span id="footer-phone-text">+591 70000000</span></li>
+                        <li><i class="fa-solid fa-envelope"></i> <span id="footer-email-text">contacto@almafloral.com</span></li>
+                        <li><i class="fa-solid fa-location-dot"></i> Santa Cruz, Bolivia</li>
+                    </ul>
+                </div>
+                
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 Alma Floral. Todos los derechos reservados. Diseñado con amor floral.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar Panel -->
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-sidebar-header">
+            <h3>Tu Pedido</h3>
+            <button class="cart-close-btn" id="cart-close-btn" aria-label="Cerrar Carrito">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="cart-items-container" id="cart-items-container">
+            <!-- Dynamic Cart Items list will go here -->
+            <div class="empty-cart-message">
+                <i class="fa-solid fa-shopping-basket"></i>
+                <p>Tu carrito está vacío. ¡Diseña o elige un ramo!</p>
+            </div>
+        </div>
+        
+        <div class="cart-sidebar-footer">
+            <!-- Coupon Code Section -->
+            <div class="coupon-section">
+                <div class="coupon-input-group">
+                    <input type="text" id="coupon-code-input" placeholder="Cupón (ej: ALMA10)">
+                    <button type="button" class="btn btn-secondary" id="apply-coupon-btn">Aplicar</button>
+                </div>
+                <div id="coupon-msg" class="coupon-msg"></div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="cart-summary-breakdown">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal-amount">0.00 Bs.</span>
+                </div>
+                <div class="summary-row discount-row" id="discount-summary-row" style="display: none;">
+                    <span>Descuento (<span id="discount-tag">10%</span>):</span>
+                    <span id="cart-discount-amount">-0.00 Bs.</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>Total Final:</span>
+                    <span class="cart-total-amount" id="cart-total-amount">0.00 Bs.</span>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-block" id="checkout-btn" disabled>
+                Proceder a la Compra
+            </button>
+        </div>
+    </div>
+    
+    <!-- Cart Overlay Backdrop -->
+    <div class="cart-overlay" id="cart-overlay"></div>
+
+    <!-- Checkout Modal -->
+    <div class="checkout-modal" id="checkout-modal">
+        <div class="modal-content">
+            <button class="modal-close-btn" id="modal-close-btn" aria-label="Cerrar Modal">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <h2>Detalles de tu Entrega</h2>
+                <p>Completa los datos para confirmar tu pedido en WhatsApp y recibir tu código de seguimiento en tiempo real.</p>
+            </div>
+            
+            <form id="checkout-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="checkout-name">Tu Nombre y Apellido *</label>
+                        <input type="text" id="checkout-name" required placeholder="Ej. Juan Pérez">
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-phone">Tu Teléfono de Contacto *</label>
+                        <input type="tel" id="checkout-phone" required placeholder="Ej. +591 71234567">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="checkout-recipient">Nombre de la Persona que Recibe *</label>
+                        <input type="text" id="checkout-recipient" required placeholder="Ej. María Gómez">
+                    </div>
+                    <div class="form-group">
+                        <label for="checkout-date">Fecha de Entrega *</label>
+                        <input type="date" id="checkout-date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="checkout-time">Horario Preferido de Entrega *</label>
+                    <select id="checkout-time" required>
+                        <option value="Mañana (08:00 AM - 12:00 PM)">Mañana (08:00 AM - 12:00 PM)</option>
+                        <option value="Tarde (12:00 PM - 04:00 PM)">Tarde (12:00 PM - 04:00 PM)</option>
+                        <option value="Noche (04:00 PM - 08:00 PM)">Noche (04:00 PM - 08:00 PM)</option>
+                        <option value="Entrega Exprés (Próximas 2 horas)">Entrega Exprés (+20 Bs.)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="checkout-address">Dirección Exacta de Entrega *</label>
+                    <textarea id="checkout-address" required rows="2" placeholder="Ej. Barrio Equipetrol, Calle 5 Este, Edificio Rosas Nro. 24, Santa Cruz"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="checkout-note">Nota Adicional / Punto de Referencia</label>
+                    <input type="text" id="checkout-note" placeholder="Ej. Portón blanco, frente al supermercado">
+                </div>
+                
+                <div class="payment-disclaimer">
+                    <p><i class="fa-solid fa-circle-info"></i> El pago se acuerda con el vendedor posterior al envío de este formulario (Transferencia bancaria, QR o Efectivo).</p>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-paper-plane"></i> Confirmar Pedido y Ver Rastreador
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick View Product Modal -->
+    <div class="checkout-modal" id="quick-view-modal">
+        <div class="modal-content quick-view-content">
+            <button class="modal-close-btn" id="quick-view-close-btn" aria-label="Cerrar Modal">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            <div class="quick-view-grid">
+                <div class="quick-view-image-container">
+                    <img id="qv-image" src="" alt="Ramo de Flores">
+                    <span id="qv-badge" class="product-badge"></span>
+                </div>
+                <div class="quick-view-info">
+                    <span class="sub-title" id="qv-category">Clásicos</span>
+                    <h2 id="qv-title">Nombre del Ramo</h2>
+                    <div class="product-rating" id="qv-rating"></div>
+                    <div class="qv-price" id="qv-price">0.00 Bs.</div>
+                    <p class="qv-desc" id="qv-desc"></p>
+                    
+                    <div class="qv-details-box">
+                        <h4><i class="fa-solid fa-seedling"></i> Guía de Cuidados:</h4>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Cambiar el agua limpia cada 2 días.</li>
+                            <li><i class="fa-solid fa-check"></i> Cortar 1 cm de los tallos en ángulo de 45°.</li>
+                            <li><i class="fa-solid fa-check"></i> Mantener en un lugar fresco alejado del sol directo.</li>
+                        </ul>
+                    </div>
+
+                    <div class="qv-actions">
+                        <button class="btn btn-primary btn-block" id="qv-add-cart-btn">
+                            <i class="fa-solid fa-shopping-bag"></i> Agregar al Carrito
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Tracker Modal -->
+    <div class="checkout-modal" id="order-tracker-modal">
+        <div class="modal-content tracker-modal-content">
+            <button class="modal-close-btn" id="tracker-close-btn" aria-label="Cerrar Modal">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-route"></i> Rastreador de Pedido en Tiempo Real</h2>
+                <p>Ingresa tu código de pedido o revisa el estado actual de tu entrega.</p>
+            </div>
+
+            <!-- Order Lookup Box -->
+            <div class="tracker-search-box">
+                <input type="text" id="tracker-code-input" placeholder="Ej. #AF-8492">
+                <button type="button" class="btn btn-primary" id="tracker-search-btn">Buscar Estado</button>
+            </div>
+
+            <!-- Tracker Display Container -->
+            <div id="tracker-details-container" class="tracker-details-container">
+                <div class="tracker-order-card">
+                    <div class="order-code-badge" id="tracker-order-code">#AF-8492</div>
+                    <div class="tracker-order-summary">
+                        <p><strong>Cliente:</strong> <span id="tracker-customer-name">María Pérez</span></p>
+                        <p><strong>Destinatario:</strong> <span id="tracker-recipient-name">Carlos Mendoza</span></p>
+                        <p><strong>Fecha y Horario:</strong> <span id="tracker-delivery-time">Hoy - Mañana (08:00 AM - 12:00 PM)</span></p>
+                    </div>
+                </div>
+
+                <!-- Interactive Step Progress Line -->
+                <div class="tracker-steps-timeline">
+                    <div class="timeline-step active" id="step-received">
+                        <div class="step-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <div class="step-label">Pedido Recibido</div>
+                    </div>
+                    <div class="timeline-step" id="step-preparing">
+                        <div class="step-icon"><i class="fa-solid fa-spa"></i></div>
+                        <div class="step-label">En Preparación</div>
+                    </div>
+                    <div class="timeline-step" id="step-shipping">
+                        <div class="step-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                        <div class="step-label">En Camino</div>
+                    </div>
+                    <div class="timeline-step" id="step-delivered">
+                        <div class="step-icon"><i class="fa-solid fa-house-circle-check"></i></div>
+                        <div class="step-label">Entregado</div>
+                    </div>
+                </div>
+
+                <div class="tracker-whatsapp-contact">
+                    <p><i class="fa-solid fa-headset"></i> ¿Tienes dudas sobre tu entrega?</p>
+                    <a href="#" id="tracker-wa-link" target="_blank" class="btn btn-secondary">
+                        <i class="fa-brands fa-whatsapp"></i> Consultar por WhatsApp
+                    </a>
+                </div>
+            </div>
+
+            <div id="tracker-not-found" class="empty-table-msg" style="display:none; margin-top:20px;">
+                <i class="fa-solid fa-circle-exclamation"></i> No se encontró ningún pedido con ese código. Verifica el código e inténtalo nuevamente.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Overlay Backdrop -->
+    <div class="modal-overlay" id="modal-overlay"></div>
+
+    <!-- Admin Login Modal -->
+    <div class="checkout-modal" id="admin-login-modal">
+        <div class="modal-content">
+            <button class="modal-close-btn" id="admin-modal-close-btn" aria-label="Cerrar Modal">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            <div class="modal-header">
+                <h2>Acceso Administrador</h2>
+                <p>Introduce la contraseña para activar el modo edición y gestionar el catálogo de ramos.</p>
+            </div>
+            
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-password">Contraseña *</label>
+                    <input type="password" id="admin-password" required placeholder="••••••••" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="Contraseña de administrador">
+                </div>
+                <div id="admin-login-error" style="color: var(--primary); font-size: 0.85rem; display: none;">
+                    <i class="fa-solid fa-circle-exclamation"></i> Contraseña incorrecta. Inténtalo de nuevo.
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-unlock-keyhole"></i> Acceder al Panel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/59170000000?text=Hola!%20Quisiera%20hacer%20una%20consulta%20sobre%20sus%20ramos%20de%20rosas." 
+       class="whatsapp-float" id="whatsapp-float-btn" target="_blank" aria-label="Contactar por WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Custom Script -->
+    <script src="app.js"></script>
+</body>
+</html>
